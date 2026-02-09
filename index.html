@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Camera AR Experience</title>
+
+<style>
+html,body{
+margin:0;
+height:100%;
+background:#000;
+overflow:hidden;
+font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+}
+
+/* الكاميرا */
+#cam{
+position:fixed;
+inset:0;
+width:100vw;
+height:100vh;
+object-fit:cover;
+background:#000;
+}
+
+/* النص */
+#tip{
+position:fixed;
+top:12px;
+left:12px;
+right:12px;
+text-align:center;
+color:#fff;
+font-size:14px;
+z-index:10;
+}
+
+/* كرت الفيديو الطولي */
+#card{
+position:fixed;
+left:50%;
+top:55%;
+transform:translate(-50%,-50%);
+width:min(55vw,260px);
+aspect-ratio:9/16; /* مهم للفيديو الطولي */
+border-radius:18px;
+overflow:hidden;
+opacity:0;
+pointer-events:none;
+z-index:9;
+
+box-shadow:0 18px 60px rgba(0,0,0,.55);
+border:1px solid rgba(255,255,255,.2);
+backdrop-filter:blur(10px);
+background:rgba(20,20,20,.3);
+}
+
+#vid{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+/* الأزرار */
+#ui{
+position:fixed;
+bottom:20px;
+left:0;
+right:0;
+display:flex;
+gap:10px;
+justify-content:center;
+z-index:10;
+}
+
+button{
+border:none;
+border-radius:30px;
+padding:12px 18px;
+font-size:15px;
+cursor:pointer;
+background:white;
+}
+
+.ghost{
+background:rgba(255,255,255,.2);
+color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div id="tip">
+اسمحي للكاميرا ثم اضغطي Scan
+</div>
+
+<video id="cam" autoplay playsinline></video>
+
+<div id="card">
+<video id="vid"
+src="demo.mp4"
+playsinline
+webkit-playsinline
+preload="auto"
+loop>
+</video>
+</div>
+
+<div id="ui">
+<button id="scanBtn">Scan</button>
+<button class="ghost" id="soundBtn">كتم الصوت</button>
+</div>
+
+<script>
+
+const cam=document.getElementById("cam");
+const card=document.getElementById("card");
+const vid=document.getElementById("vid");
+const scanBtn=document.getElementById("scanBtn");
+const soundBtn=document.getElementById("soundBtn");
+
+const LINK="https://linktr.ee/ebtihal0001";
+
+/* تشغيل الكاميرا */
+async function startCamera(){
+try{
+const stream=await navigator.mediaDevices.getUserMedia({
+video:{facingMode:{ideal:"environment"}},
+audio:false
+});
+cam.srcObject=stream;
+}catch(e){
+alert("افتحي الرابط في Safari أو Chrome واسمحي بالكاميرا");
+}
+}
+startCamera();
+
+/* تشغيل الفيديو بعد Scan */
+async function scan(){
+card.style.opacity="1";
+card.style.pointerEvents="auto";
+
+vid.muted=false;
+vid.volume=1;
+
+try{
+await vid.play();
+}catch(e){
+vid.muted=true;
+await vid.play();
+soundBtn.innerText="تشغيل الصوت";
+}
+}
+scanBtn.addEventListener("click",scan);
+
+/* الضغط على الفيديو يفتح الرابط */
+card.addEventListener("click",()=>{
+window.open(LINK,"_blank");
+});
+
+/* زر الصوت */
+soundBtn.addEventListener("click",()=>{
+vid.muted=!vid.muted;
+soundBtn.innerText=vid.muted?"تشغيل الصوت":"كتم الصوت";
+});
+
+</script>
+
+</body>
+</html>
